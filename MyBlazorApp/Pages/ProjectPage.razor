@@ -1,0 +1,82 @@
+@page "/projects/{Slug}"
+@inject SiteCatalogue Catalogue
+<PageTitle>@(project?.Name ?? "作品") — @siteName</PageTitle>
+
+<a class="back-link" href="projects/">所有作品</a>
+@if (project is not null && document is not null)
+{
+    <div class="reading-layout">
+        <article class="article">
+            <header class="article-head">
+                <div class="article-meta">
+                    <span>@project.Category</span><span>@project.Status</span>
+                    @if (project.Github?.Language is { Length: > 0 } language) { <span>@language</span> }
+                </div>
+                <h1 tabindex="-1">@project.Name</h1>
+                <p class="dek">@project.Description</p>
+                @if (LinksFor(project).ToArray() is { Length: > 0 } links)
+                {
+                    <ul class="tag-list" aria-label="專案連結">
+                        @foreach (var link in links)
+                        {
+                            <li><a href="@link.Url">@link.Title</a></li>
+                        }
+                    </ul>
+                }
+            </header>
+            @if (document.Headings.Length > 0)
+            {
+                <details class="article-index-mobile"><summary>本文目錄</summary><DocumentIndex Headings="document.Headings" /></details>
+            }
+            <DocumentBody Document="document" />
+        </article>
+        <DocumentIndex Headings="document.Headings" CssClass="article-index" ShowLabel="true" />
+    </div>
+}
+else if (loaded && !failed)
+{
+    <section class="page-head"><h1>找不到這個專案</h1><p>可能是網址有誤，或專案尚未公開。</p></section>
+}
+else
+{
+    <ContentNotice Failed="failed" />
+}
+
+@code {
+    [Parameter] public string Slug { get; set; } = "";
+    private Project? project;
+    private ContentDocument? document;
+    private string siteName = "Rich Huang";
+    private bool loaded, failed;
+    private int loadVersion;
+
+    private static IEnumerable<ProjectLink> LinksFor(Project item)
+    {
+        var links = item.Links ?? [];
+        if (SiteLinks.ExternalWebUrl(item.Url) is { } website && !links.Any(link => link.Url == website))
+            yield return new ProjectLink("查看專案網站", website);
+        foreach (var link in links)
+            if (SiteLinks.ExternalWebUrl(link.Url) is not null) yield return link;
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var version = ++loadVersion;
+        var slug = Slug;
+        loaded = failed = false;
+        project = null;
+        document = null;
+        try
+        {
+            var site = await Catalogue.GetAsync();
+            var next = site.Projects.FirstOrDefault(p => p.Slug == slug);
+            var body = next is null ? null : await Catalogue.GetDocumentAsync(DocumentKind.Project, next.Slug);
+            if (version != loadVersion) return;
+            project = next;
+            document = body;
+            siteName = site.Profile.Name;
+        }
+        catch { if (version == loadVersion) failed = true; }
+        finally { if (version == loadVersion) loaded = true; }
+    }
+}

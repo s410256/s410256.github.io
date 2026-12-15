@@ -1,0 +1,28 @@
+@if (Items.Length == 0)
+{
+    <p class="content-notice">目前沒有公開的作品。</p>
+}
+else
+{
+    <div class="project-list">
+        @foreach (var project in Items)
+        {
+            <article class="project">
+                <div class="project-meta"><span>@project.Category</span><span class="status">@project.Status</span></div>
+                @if (HeadingLevel == 3)
+                {
+                    <h3><a href="@SiteLinks.Project(project)">@project.Name</a></h3>
+                }
+                else
+                {
+                    <h2><a href="@SiteLinks.Project(project)">@project.Name</a></h2>
+                }
+                <p>@project.Description</p>
+            </article>
+        }
+    </div>
+}
+@code {
+    [Parameter, EditorRequired] public Project[] Items { get; set; } = [];
+    [Parameter] public int HeadingLevel { get; set; } = 2;
+}

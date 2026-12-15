@@ -1,0 +1,66 @@
+:root[data-theme="light"] {
+  color-scheme: light;
+  --paper:#f6f5ef;--plate:#edeee5;--ink:#202722;--muted:#525d54;
+  --line:#cdd3c7;--accent:#206247;--strong:#173d2e;--inverse:#f8faf4;
+  --hover:#e8ede4;--grid:#c0ccbe;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper:#181d19;--plate:#202923;--ink:#edf0e8;--muted:#bcc8bd;
+  --line:#4a584f;--accent:#94d9b1;--strong:#a6e1bd;--inverse:#18281e;
+  --hover:#242f28;--grid:#405348;
+}
+
+#theme-preference {
+  min-height:44px;
+  padding:.4rem;
+  font:inherit;
+  font-size:.84rem;
+  border:1px solid var(--line);
+  border-radius:.25rem;
+  color:var(--ink);
+  background:var(--plate);
+}
+#theme-preference:focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:3px;
+}
+@media(max-width:560px) {
+  #theme-preference {font-size:.76rem;max-width:100%}
+}
+
+.article :where(img,video) {display:block;max-width:100%;height:auto;margin-block:1.35rem}
+.article :where(h3,h4) {margin-block:1.45rem .6rem;line-height:1.45;scroll-margin-top:24px}
+.article :where(pre,.table-scroll,.katex-display,.mermaid-graphic) {max-width:100%;overflow:auto}
+.article :where(.table-scroll,.katex-display) {margin-block:1.35rem}
+.article :where(table) {width:100%;border-collapse:collapse;text-align:start;font-size:.91em}
+.article :where(th,td) {min-width:5rem;padding:.55rem .75rem;border:1px solid var(--line);vertical-align:top}
+.article :where(th) {background:var(--plate)}
+.article :where(pre) {
+  margin-block:1.2rem;
+  padding:1rem;
+  border:1px solid var(--line);
+  background:var(--plate);
+  font: .87em/1.58 var(--mono);
+  tab-size:4;
+}
+.article :where(:not(pre)>code) {
+  padding:.08em .25em;
+  background:var(--plate);
+  font: .88em/1.6 var(--mono);
+  overflow-wrap:anywhere;
+}
+.article :where(.katex-display) {padding:.16em .15em .4em}
+.article :where(.hljs-keyword,.hljs-selector-tag,.hljs-title,.hljs-built_in) {
+  color:var(--accent);
+  font-weight:700;
+}
+.article :where(.hljs-comment,.hljs-quote) {color:var(--muted);font-style:italic}
+.article :where(.hljs-string,.hljs-attribute,.hljs-literal,.hljs-number,.hljs-type) {color:var(--strong)}
+.article :where(.mermaid-figure) {margin:1.4rem 0}
+.article :where(.mermaid-graphic) {
+  padding:1rem;border:1px solid var(--line);background:#f6f5ef;color:#202722;
+}
+.article :where(.mermaid-graphic svg) {display:block;max-width:none!important;height:auto;margin-inline:auto}
+.article :where(.mermaid-figure summary) {color:var(--accent);font-size:.9rem;cursor:pointer}
+.article :where(.mermaid-notice) {font-size:.87rem;color:var(--muted)}

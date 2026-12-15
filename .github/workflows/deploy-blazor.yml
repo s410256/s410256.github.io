@@ -1,11 +1,22 @@
-name: Deploy site to GitHub Pages
+name: Build and deploy Blazor to GitHub Pages
 
 on:
-  push:
-    branches:
-      - main
+  pull_request:
+    branches: [main]
     paths:
-      - "site-placeholder/**"
+      - "MyBlazorApp/**"
+      - "Content/**"
+      - "scripts/**"
+      - "package*.json"
+      - "CNAME"
+      - ".github/workflows/deploy-blazor.yml"
+  push:
+    branches: [main]
+    paths:
+      - "MyBlazorApp/**"
+      - "Content/**"
+      - "scripts/**"
+      - "package*.json"
       - "CNAME"
       - ".github/workflows/deploy-blazor.yml"
   workflow_dispatch:
@@ -13,35 +24,49 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: github-pages
-  cancel-in-progress: true
-
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: npm ci
+      - name: Check content validation and draft isolation
+        run: npm run content:test
+      - name: Install the headless browser for pre-rendering
+        run: npx playwright install --with-deps chromium
+      - name: Build and verify a fresh Pages artifact
+        run: bash scripts/build-site.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: github-pages-build
+          path: publish/wwwroot/
+          include-hidden-files: true
+
   deploy:
-    # A manual run from an experimental branch must not overwrite gh-pages.
-    if: github.ref == 'refs/heads/main'
+    needs: build
+    # Review branches and manual dispatches from non-main branches cannot publish.
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    concurrency:
+      group: github-pages
+      cancel-in-progress: true
     permissions:
       contents: write
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Stage temporary blank site
-        run: |
-          mkdir -p publish/placeholder/html-editor
-          cp site-placeholder/index.html publish/placeholder/index.html
-          cp site-placeholder/index.html publish/placeholder/html-editor/index.html
-          cp site-placeholder/index.html publish/placeholder/404.html
-          cp site-placeholder/service-worker.js CNAME publish/placeholder/
-          touch publish/placeholder/.nojekyll
-          printf '%s\n' "$GITHUB_SHA" > publish/placeholder/build-version.txt
-
-      - name: Deploy to gh-pages
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages-build
+          path: publish/wwwroot/
+      - name: Deploy to the existing Pages branch
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./publish/placeholder
+          publish_dir: ./publish/wwwroot
           publish_branch: gh-pages

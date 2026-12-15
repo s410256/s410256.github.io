@@ -1,0 +1,9 @@
+@if (Failed)
+{
+    <p class="content-notice" role="alert">暫時讀不到這份內容。若你目前離線，請連線後重試，或回到曾開啟的頁面。</p>
+}
+else
+{
+    <p class="content-notice" role="status">正在載入內容…</p>
+}
+@code { [Parameter] public bool Failed { get; set; } }

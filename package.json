@@ -1,0 +1,22 @@
+{
+  "name": "rich-huang-personal-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "content:build": "node scripts/content-build.mjs",
+    "content:test": "node --test scripts/content.test.mjs"
+  },
+  "devDependencies": {
+    "@mdit/plugin-katex": "1.2.1",
+    "highlight.js": "11.13.0",
+    "katex": "0.19.1",
+    "markdown-it": "15.1.0",
+    "mermaid": "12.4.1",
+    "playwright": "1.66.0",
+    "yaml": "2.9.1"
+  }
+}

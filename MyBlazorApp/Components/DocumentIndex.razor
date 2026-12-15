@@ -1,0 +1,16 @@
+@inject NavigationManager Nav
+@if (Headings.Length > 0)
+{
+    <nav aria-label="本文目錄" class="@CssClass">
+        @if (ShowLabel) { <p class="kicker">本文目錄</p> }
+        @foreach (var heading in Headings)
+        {
+            <a class="@(heading.Level > 2 ? "subheading" : null)" href="@($"{Nav.Uri.Split('#')[0]}#{Uri.EscapeDataString(heading.Id)}")">@heading.Title</a>
+        }
+    </nav>
+}
+@code {
+    [Parameter, EditorRequired] public DocumentHeading[] Headings { get; set; } = [];
+    [Parameter] public string? CssClass { get; set; }
+    [Parameter] public bool ShowLabel { get; set; }
+}

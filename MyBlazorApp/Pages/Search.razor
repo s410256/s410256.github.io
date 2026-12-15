@@ -1,0 +1,75 @@
+@page "/search"
+@inject SiteCatalogue Catalogue
+@inject NavigationManager Nav
+<PageTitle>搜尋 — Rich Huang</PageTitle>
+
+<header class="page-head">
+    <p class="kicker">SITE SEARCH</p>
+    <h1>搜尋<span class="wordmark-period">.</span></h1>
+    <p>搜尋網站的公開文章、作品及個人頁面。不會搜尋草稿。</p>
+</header>
+<form class="site-search-form" method="get" action="search/" role="search" @onsubmit="Submit" @onsubmit:preventDefault>
+    <label for="search-query">關鍵字</label>
+    <div><input id="search-query" name="q" type="search" maxlength="120" placeholder="例如：遊戲、Blazor" @bind="queryText" @bind:event="oninput" />
+    <button type="submit" class="primary-link">搜尋</button></div>
+</form>
+
+@if (loading || failed)
+{
+    <ContentNotice Failed="failed" />
+}
+else if (HasQuery)
+{
+    <p class="content-notice" role="status">@(results.Length == 0 ? "找不到符合的結果。" : $"顯示 {results.Length} 筆結果。")</p>
+    @if (results.Length > 0)
+    {
+        <div class="post-list">
+            @foreach (var item in results)
+            {
+                <a class="post-row" href="@item.Url">
+                    <span class="row-meta">@DisplayKind(item.Kind)</span>
+                    <span class="row-copy"><strong>@item.Title</strong><span>@item.Description</span></span>
+                </a>
+            }
+        </div>
+    }
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "q")] public string? Query { get; set; }
+    private string queryText = "";
+    private bool HasQuery => !string.IsNullOrWhiteSpace(Query);
+    private bool loading, failed;
+    private SearchEntry[] results = [];
+    private int queryVersion;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var version = ++queryVersion;
+        queryText = Scrub(Query);
+        var thisQuery = queryText;
+        results = [];
+        loading = failed = false;
+        if (string.IsNullOrEmpty(thisQuery)) return;
+        loading = true;
+        try
+        {
+            var entries = await Catalogue.GetSearchAsync();
+            if (version == queryVersion) results = SiteSearch.Find(entries, thisQuery);
+        }
+        catch { if (version == queryVersion) failed = true; }
+        finally { if (version == queryVersion) loading = false; }
+    }
+
+    private void Submit()
+    {
+        var entered = Scrub(queryText);
+        Nav.NavigateTo(string.IsNullOrEmpty(entered) ? "search/" : $"search/?q={Uri.EscapeDataString(entered)}");
+    }
+
+    private static string Scrub(string? value) =>
+        string.Concat((value ?? "").EnumerateRunes().Take(120).Select(rune => rune.ToString())).Trim();
+
+    private static string DisplayKind(string kind) =>
+        kind switch { "blog" or "post" => "文章", "projects" or "project" => "作品", _ => "個人頁面" };
+}

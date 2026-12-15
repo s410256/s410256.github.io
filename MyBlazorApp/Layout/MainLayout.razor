@@ -1,11 +1,52 @@
 @inherits LayoutComponentBase
+@inject NavigationManager Nav
+@inject SiteCatalogue Catalogue
 
-<HeadContent>
-    <RadzenTheme Theme="material" />
-</HeadContent>
+<a href="@(Nav.Uri.Split('#')[0] + "#main-content")" class="skip">跳到主要內容</a>
+<div class="shell" data-site-shell data-prerender-pending="@(!layoutReady ? "true" : null)">
+    <header class="top-bar">
+        <a href="./" class="brand" aria-label="@("RH. " + Name + " 首頁")"><span class="brand-mark" aria-hidden="true">RH<span>.</span></span><span class="brand-name">@Name</span></a>
+        <nav class="main-nav" aria-label="主要導覽">
+            @foreach (var item in Navigation)
+            {
+                <NavLink href="@item.Url">@item.Title</NavLink>
+            }
+        </nav>
+    </header>
+    <main id="main-content" tabindex="-1">@Body</main>
+    <footer class="site-footer">
+        <div><a class="footer-name" href="./">@Name<span>.</span></a><p>個人網站與開發筆記</p></div>
+        <div class="footer-links">
+            <a class="plain-link" href="now/">近況</a>
+            <a class="plain-link" href="timeline/">時間軸</a>
+            <a class="plain-link" href="rss.xml">RSS</a>
+            @if (SiteLinks.ExternalWebUrl(profile?.GithubUrl) is { } github)
+            {
+                <a class="plain-link" href="@github">GitHub</a>
+            }
+        </div>
+        <div class="theme-control">
+            <label for="theme-preference">主題</label>
+            <select id="theme-preference" aria-label="網站主題">
+                <option value="system">系統</option>
+                <option value="light">淺色</option>
+                <option value="dark">深色</option>
+            </select>
+        </div>
+    </footer>
+</div>
 
-<main class="container py-4">
-    @Body
-</main>
+@code {
+    private SiteProfile? profile;
+    private bool layoutReady;
+    private string Name => profile?.Name ?? "Rich Huang";
+    private IEnumerable<NavigationEntry> Navigation =>
+        (profile?.Navigation ?? [new("筆記", "blog/"), new("作品", "projects/"), new("關於", "about/")])
+        .Where(item => SiteLinks.IsInternal(item.Url))
+            .AppendIfMissingSearch();
 
-<RadzenComponents />
+    protected override async Task OnInitializedAsync()
+    {
+        try { profile = (await Catalogue.GetAsync()).Profile; } catch { /* Keep the basic navigation available offline. */ } finally { layoutReady = true; }
+    }
+}

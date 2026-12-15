@@ -1,0 +1,37 @@
+@page "/blog"
+@inject SiteCatalogue Catalogue
+<PageTitle>@Title — @(site?.Profile.Name ?? "Rich Huang")</PageTitle>
+
+<header class="page-head">
+    <p class="kicker">WRITING INDEX</p>
+    <h1>@Title<span class="wordmark-period">.</span></h1>
+    <p>關於遊戲設計、軟體開發和 AI 協作的公開筆記。</p>
+</header>
+<BlogSubnav />
+@if (site is null)
+{
+    <ContentNotice Failed="failed" />
+}
+else
+{
+    @if (Filtered)
+    {
+        <div class="filter-info">
+            <p>目前篩選：@string.Join("、", new[] { Tag, Category }.Where(value => !string.IsNullOrWhiteSpace(value)))</p>
+            <a class="plain-link" href="blog/">清除篩選</a>
+        </div>
+    }
+    <PostList Items="BlogNavigation.Filter(site.Posts, Tag, Category).ToArray()" EmptyMessage="@(Filtered ? "沒有符合這個篩選的文章。" : "目前沒有已公開的文章。")" />
+}
+@code {
+    [SupplyParameterFromQuery(Name = "tag")] public string? Tag { get; set; }
+    [SupplyParameterFromQuery(Name = "category")] public string? Category { get; set; }
+    private SiteData? site;
+    private bool failed;
+    private bool Filtered => !string.IsNullOrWhiteSpace(Tag) || !string.IsNullOrWhiteSpace(Category);
+    private string Title => Filtered ? "篩選筆記" : "筆記";
+    protected override async Task OnInitializedAsync()
+    {
+        try { site = await Catalogue.GetAsync(); } catch { failed = true; }
+    }
+}
