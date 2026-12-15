@@ -1,13 +1,12 @@
-name: Deploy Blazor WebAssembly to GitHub Pages
+name: Deploy site to GitHub Pages
 
 on:
   push:
     branches:
       - main
     paths:
-      - "MyBlazorApp/**"
+      - "site-placeholder/**"
       - "CNAME"
-      - "scripts/prepare-pages.sh"
       - ".github/workflows/deploy-blazor.yml"
   workflow_dispatch:
 
@@ -30,23 +29,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up .NET
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: 10.0.x
-
-      - name: Install WebAssembly tools
-        run: dotnet workload restore MyBlazorApp/MyBlazorApp.csproj
-
-      - name: Publish Blazor WebAssembly app
-        run: dotnet publish MyBlazorApp/MyBlazorApp.csproj --configuration Release --output publish
-
-      - name: Prepare GitHub Pages routes and assets
-        run: bash scripts/prepare-pages.sh publish/wwwroot
+      - name: Stage temporary blank site
+        run: |
+          mkdir -p publish/placeholder/html-editor
+          cp site-placeholder/index.html publish/placeholder/index.html
+          cp site-placeholder/index.html publish/placeholder/html-editor/index.html
+          cp site-placeholder/index.html publish/placeholder/404.html
+          cp site-placeholder/service-worker.js CNAME publish/placeholder/
+          touch publish/placeholder/.nojekyll
+          printf '%s\n' "$GITHUB_SHA" > publish/placeholder/build-version.txt
 
       - name: Deploy to gh-pages
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./publish/wwwroot
+          publish_dir: ./publish/placeholder
           publish_branch: gh-pages
