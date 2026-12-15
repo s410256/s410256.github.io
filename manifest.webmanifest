@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Rich Huang · 個人誌",
+  "short_name": "RH 個人誌",
+  "description": "Rich Huang 的個人網站、文章與專案。",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f5ef",
+  "theme_color": "#1a3b2b",
+  "icons": [
+    { "src": "rh-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "rh-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "rh-icon-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
