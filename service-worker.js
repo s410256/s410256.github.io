@@ -1,4 +1,4 @@
-/* Manifest version: u4UGSsCM */
+/* Manifest version: s2YWHKkD */
 // Offline support is limited to static application assets; API responses are never cached.
 self.importScripts('./service-worker-assets.js');
 self.addEventListener('install', event => event.waitUntil(onInstall()));
