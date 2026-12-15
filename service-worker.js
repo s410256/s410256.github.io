@@ -1,72 +1,49 @@
-/* Manifest version: ycg6W6Mw */
-// Offline support is limited to static application assets; API responses are never cached.
+/* Manifest version: LmZTllGS */
+// Precache the app shell and runtime, not unused themes, debug assets, or API responses.
 self.importScripts('./service-worker-assets.js');
-self.addEventListener('install', event => event.waitUntil(onInstall()));
-self.addEventListener('activate', event => event.waitUntil(onActivate()));
-self.addEventListener('fetch', event => event.respondWith(onFetch(event)));
 
-const cacheNamePrefix = 'offline-cache-';
-const cacheName = `${cacheNamePrefix}${self.assetsManifest.version}`;
-const offlineAssetsInclude = [
-    /\.dll$/,
-    /\.pdb$/,
-    /\.wasm$/,
-    /\.html$/,
-    /\.js$/,
-    /\.json$/,
-    /\.css$/,
-    /\.woff$/,
-    /\.png$/,
-    /\.jpe?g$/,
-    /\.gif$/,
-    /\.ico$/,
-    /\.blat$/,
-    /\.dat$/,
-    /\.webmanifest$/
-];
-const offlineAssetsExclude = [/^service-worker\.js$/];
+const prefix = 'myblazorapp-offline-';
+const cacheName = `${prefix}${self.assetsManifest.version}`;
+const scope = new URL(self.registration.scope);
+const index = new URL('index.html', scope).href;
+const routes = new Set(['', 'html-editor']);
+const shellAssets = new Set([
+    'index.html', 'manifest.webmanifest', 'favicon.png', 'icon-192.png', 'icon-512.png',
+    'css/app.css', 'lib/bootstrap/dist/css/bootstrap.min.css', 'js/html-editor.js'
+]);
 
-// This app is deployed at the root of its custom domain.
-const baseUrl = new URL('/', self.origin);
-const manifestUrlList = self.assetsManifest.assets.map(asset => new URL(asset.url, baseUrl).href);
+function isAppAsset(path) {
+    return shellAssets.has(path)
+        || /^_framework\/.*\.(?:wasm|js|mjs|json|dat|blat)$/.test(path)
+        || /^_content\/Radzen\.Blazor\/.*(?:\/material(?:-base)?\.css|\.(?:js|woff2?))$/.test(path);
+}
 
-async function onInstall() {
-    const assetsRequests = self.assetsManifest.assets
-        .filter(asset => offlineAssetsInclude.some(pattern => pattern.test(asset.url)))
-        .filter(asset => !offlineAssetsExclude.some(pattern => pattern.test(asset.url)))
-        .map(asset => new Request(asset.url, { integrity: asset.hash, cache: 'no-cache' }));
-
+self.addEventListener('install', event => event.waitUntil((async () => {
+    const requests = self.assetsManifest.assets
+        .filter(asset => isAppAsset(asset.url))
+        .map(asset => new Request(new URL(asset.url, scope), { integrity: asset.hash, cache: 'reload' }));
     const cache = await caches.open(cacheName);
-    await cache.addAll(assetsRequests);
-}
+    await cache.addAll(requests);
+})()));
 
-async function onActivate() {
-    const cacheKeys = await caches.keys();
-    await Promise.all(cacheKeys
-        .filter(key => key.startsWith(cacheNamePrefix) && key !== cacheName)
+self.addEventListener('activate', event => event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys
+        .filter(key => key !== cacheName && (key.startsWith(prefix) || key.startsWith('offline-cache-')))
         .map(key => caches.delete(key)));
-}
+})()));
 
-async function onFetch(event) {
-    let cachedResponse = null;
-    if (event.request.method === 'GET') {
-        const isAppNavigation = event.request.mode === 'navigate'
-            && !manifestUrlList.includes(event.request.url);
-        const request = isAppNavigation
-            ? new Request(new URL('index.html', self.registration.scope))
-            : event.request;
-        const cache = await caches.open(cacheName);
-        cachedResponse = await cache.match(request);
+self.addEventListener('fetch', event => {
+    const url = new URL(event.request.url);
+    if (event.request.method !== 'GET' || !url.href.startsWith(scope.href))
+        return;
+
+    const path = url.pathname.slice(scope.pathname.length);
+    if (event.request.mode === 'navigate' && routes.has(path.replace(/\/$/, ''))) {
+        event.respondWith((async () => (await (await caches.open(cacheName)).match(index))
+            || fetch(event.request))());
+    } else if (isAppAsset(path)) {
+        event.respondWith((async () => (await (await caches.open(cacheName)).match(event.request))
+            || fetch(event.request))());
     }
-
-    if (cachedResponse?.redirected) {
-        const response = cachedResponse;
-        cachedResponse = new Response(response.body, {
-            headers: response.headers,
-            status: response.status,
-            statusText: response.statusText
-        });
-    }
-
-    return cachedResponse || fetch(event.request);
-}
+});

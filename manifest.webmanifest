@@ -1,6 +1,6 @@
 {
-  "name": "MyBlazorApp",
-  "short_name": "MyBlazorApp",
+  "name": "HTML 編輯器",
+  "short_name": "HTML 編輯器",
   "id": "./",
   "start_url": "./",
   "scope": "./",
