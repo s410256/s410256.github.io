@@ -7,11 +7,12 @@ on:
     paths:
       - "MyBlazorApp/**"
       - "CNAME"
+      - "scripts/prepare-pages.sh"
       - ".github/workflows/deploy-blazor.yml"
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: github-pages
@@ -19,6 +20,10 @@ concurrency:
 
 jobs:
   deploy:
+    # A manual run from an experimental branch must not overwrite gh-pages.
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
 
     steps:
@@ -36,14 +41,8 @@ jobs:
       - name: Publish Blazor WebAssembly app
         run: dotnet publish MyBlazorApp/MyBlazorApp.csproj --configuration Release --output publish
 
-      - name: Configure GitHub Pages route fallback
-        run: cp publish/wwwroot/index.html publish/wwwroot/404.html
-
-      - name: Add custom domain
-        run: cp CNAME publish/wwwroot/CNAME
-
-      - name: Add .nojekyll
-        run: touch publish/wwwroot/.nojekyll
+      - name: Prepare GitHub Pages routes and assets
+        run: bash scripts/prepare-pages.sh publish/wwwroot
 
       - name: Deploy to gh-pages
         uses: peaceiris/actions-gh-pages@v4

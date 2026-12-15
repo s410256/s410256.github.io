@@ -1,15 +1,90 @@
+@page "/"
 @page "/html-editor"
+@inject IJSRuntime JS
 
-<PageTitle>HTML Editor</PageTitle>
+<PageTitle>HTML 編輯器</PageTitle>
 
 <h1>HTML 編輯器</h1>
-<p>使用編輯器格式化內容，產生的 HTML 會顯示在下方。</p>
+<p>編輯結果會顯示在下方。草稿只儲存在目前瀏覽器，不會上傳。</p>
 
-<RadzenHtmlEditor @bind-Value="@htmlContent" Style="height: 400px;" />
+@if (recoveredDraft is not null)
+{
+    <details class="mb-3">
+        <summary>上次儲存的草稿</summary>
+        <p>要接著編輯時，可複製下方原始碼，再貼到編輯器的「View source」。</p>
+        <button type="button" class="btn btn-outline-secondary" @onclick="() => CopyAsync(recoveredDraft)">複製草稿</button>
+        <pre style="white-space: pre-wrap; overflow-wrap: anywhere;">@recoveredDraft</pre>
+    </details>
+}
+
+<RadzenHtmlEditor Value="@htmlContent" ValueChanged="SaveDraftAsync" Input="SaveDraftAsync" Immediate="true" Style="height: 400px;" />
 
 <h2 class="mt-4">HTML 輸出</h2>
+<button type="button" class="btn btn-outline-primary" @onclick="() => CopyAsync(htmlContent)">複製 HTML</button>
+<p role="status">@copyStatus</p>
+@if (storageUnavailable)
+{
+    <p role="status">瀏覽器無法儲存草稿，離開前請先複製 HTML。</p>
+}
 <pre style="white-space: pre-wrap; overflow-wrap: anywhere;">@htmlContent</pre>
 
 @code {
     private string htmlContent = "<p>開始編輯內容...</p>";
+    private string? recoveredDraft;
+    private string? copyStatus;
+    private string? lastSaved;
+    private bool storageUnavailable;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        try
+        {
+            recoveredDraft = await JS.InvokeAsync<string?>("htmlEditorDraft.load");
+        }
+        catch (JSException)
+        {
+            storageUnavailable = true;
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task SaveDraftAsync(string html)
+    {
+        htmlContent = html;
+        if (html == lastSaved)
+            return;
+
+        copyStatus = null;
+
+        try
+        {
+            await JS.InvokeVoidAsync("htmlEditorDraft.save", html);
+            lastSaved = html;
+            storageUnavailable = false;
+        }
+        catch (JSException)
+        {
+            storageUnavailable = true;
+        }
+    }
+
+    private async Task CopyAsync(string? html)
+    {
+        if (html is null)
+            return;
+
+        try
+        {
+            await JS.InvokeVoidAsync("htmlEditorDraft.copy", html);
+            copyStatus = "已複製。";
+        }
+        catch (JSException)
+        {
+            copyStatus = "瀏覽器未允許複製，請手動選取原始碼。";
+        }
+    }
 }
