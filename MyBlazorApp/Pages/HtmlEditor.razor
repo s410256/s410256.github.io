@@ -1,0 +1,15 @@
+@page "/html-editor"
+
+<PageTitle>HTML Editor</PageTitle>
+
+<h1>HTML 編輯器</h1>
+<p>使用編輯器格式化內容，產生的 HTML 會顯示在下方。</p>
+
+<RadzenHtmlEditor @bind-Value="@htmlContent" Style="height: 400px;" />
+
+<h2 class="mt-4">HTML 輸出</h2>
+<pre style="white-space: pre-wrap; overflow-wrap: anywhere;">@htmlContent</pre>
+
+@code {
+    private string htmlContent = "<p>開始編輯內容...</p>";
+}
