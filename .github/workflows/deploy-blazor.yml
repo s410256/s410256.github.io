@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "MyBlazorApp/**"
+      - "CNAME"
       - ".github/workflows/deploy-blazor.yml"
   workflow_dispatch:
 
@@ -37,6 +38,9 @@ jobs:
 
       - name: Configure GitHub Pages route fallback
         run: cp publish/wwwroot/index.html publish/wwwroot/404.html
+
+      - name: Add custom domain
+        run: cp CNAME publish/wwwroot/CNAME
 
       - name: Add .nojekyll
         run: touch publish/wwwroot/.nojekyll
