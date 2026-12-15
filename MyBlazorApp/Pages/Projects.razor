@@ -1,0 +1,25 @@
+@page "/projects"
+@inject SiteCatalogue Catalogue
+<PageTitle>作品 — @(site?.Profile.Name ?? "Rich Huang")</PageTitle>
+
+<header class="page-head">
+    <p class="kicker">PROJECT INDEX</p>
+    <h1>專案與作品<span class="wordmark-period">.</span></h1>
+    <p>正在做的遊戲、用過的工具，還有留下來的原始碼。</p>
+</header>
+@if (site is null)
+{
+    <ContentNotice Failed="failed" />
+}
+else
+{
+    <ProjectList Items="site.Projects" />
+}
+@code {
+    private SiteData? site;
+    private bool failed;
+    protected override async Task OnInitializedAsync()
+    {
+        try { site = await Catalogue.GetAsync(); } catch { failed = true; }
+    }
+}

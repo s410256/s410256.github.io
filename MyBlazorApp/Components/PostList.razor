@@ -1,0 +1,20 @@
+@if (Items.Length == 0)
+{
+    <p class="content-notice">@EmptyMessage</p>
+}
+else
+{
+    <div class="post-list">
+        @foreach (var post in Items)
+        {
+            <a class="post-row" href="@SiteLinks.Post(post)">
+                <span class="row-meta"><span>@post.Category</span><time datetime="@post.Date">@post.Date</time></span>
+                <span class="row-copy"><strong>@post.Title</strong><span>@post.Summary</span></span>
+            </a>
+        }
+    </div>
+}
+@code {
+    [Parameter, EditorRequired] public Post[] Items { get; set; } = [];
+    [Parameter] public string EmptyMessage { get; set; } = "目前沒有已公開的文章。";
+}

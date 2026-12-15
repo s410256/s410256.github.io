@@ -1,0 +1,88 @@
+@page "/blog/{Slug}"
+@inject SiteCatalogue Catalogue
+<PageTitle>@(post?.Title ?? "筆記") — @siteName</PageTitle>
+
+<a class="back-link" href="blog/">所有文章</a>
+@if (post is not null && document is not null)
+{
+    <div class="reading-layout">
+        <article class="article">
+            <header class="article-head">
+                <div class="article-meta">
+                    <a href="@SiteLinks.Category(post.Category)">@post.Category</a>
+                    <span>發表 <time datetime="@post.Date">@post.Date</time></span>
+                    @if (post.Updated is not null && post.Updated != post.Date)
+                    {
+                        <span>更新 <time datetime="@post.Updated">@post.Updated</time></span>
+                    }
+                    <span>@post.ReadTime</span>
+                </div>
+                <h1 tabindex="-1">@post.Title</h1>
+                <p class="dek">@post.Summary</p>
+                @if (post.Tags.Length > 0)
+                {
+                    <ul class="tag-list" aria-label="文章標籤">
+                        @foreach (var tag in post.Tags)
+                        {
+                            <li><a href="@SiteLinks.Tag(tag)">@tag</a></li>
+                        }
+                    </ul>
+                }
+            </header>
+            @if (document.Headings.Length > 0)
+            {
+                <details class="article-index-mobile"><summary>本文目錄</summary><DocumentIndex Headings="document.Headings" /></details>
+            }
+            <DocumentBody Document="document" />
+            <footer class="article-tail"><a class="plain-link" href="blog/">回到筆記列表</a></footer>
+        </article>
+        <DocumentIndex Headings="document.Headings" CssClass="article-index" ShowLabel="true" />
+    </div>
+    @if (related.Length > 0)
+    {
+        <section class="archive-group" aria-labelledby="related-heading">
+            <h2 id="related-heading">延伸閱讀</h2>
+            <PostList Items="related" />
+        </section>
+    }
+}
+else if (loaded && !failed)
+{
+    <section class="page-head"><h1>找不到這篇文章</h1><p>可能是網址有誤，或文章尚未公開。</p></section>
+}
+else
+{
+    <ContentNotice Failed="failed" />
+}
+
+@code {
+    [Parameter] public string Slug { get; set; } = "";
+    private Post? post;
+    private ContentDocument? document;
+    private Post[] related = [];
+    private string siteName = "Rich Huang";
+    private bool loaded, failed;
+    private int loadVersion;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var version = ++loadVersion;
+        var slug = Slug;
+        loaded = failed = false;
+        post = null;
+        document = null;
+        try
+        {
+            var site = await Catalogue.GetAsync();
+            var next = site.Posts.FirstOrDefault(p => p.Slug == slug);
+            var body = next is null ? null : await Catalogue.GetDocumentAsync(DocumentKind.Blog, next.Slug);
+            if (version != loadVersion) return;
+            post = next;
+            document = body;
+            siteName = site.Profile.Name;
+            related = next is null ? [] : BlogNavigation.Related(site.Posts, next).ToArray();
+        }
+        catch { if (version == loadVersion) failed = true; }
+        finally { if (version == loadVersion) loaded = true; }
+    }
+}

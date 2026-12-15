@@ -1,46 +1,28 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-Hant">
-
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#1b6ec2" />
-    <title>HTML 編輯器</title>
-    <base href="/" />
-    <link rel="preload" id="webassembly" />
-    <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="css/app.css" />
-    <link rel="icon" type="image/png" href="favicon.png" />
-    <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="icon-192.png" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="HTML 編輯器" />
-    <script type="importmap"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Rich Huang 的個人網站，收錄遊戲設計、軟體開發及 AI 協作筆記。">
+  <meta name="theme-color" content="#f6f5ef">
+  <meta name="color-scheme" content="light dark">
+  <title>Rich Huang</title>
+  <base href="/">
+  <link rel="icon" type="image/svg+xml" href="rh-mark.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="rh-icon-192.png">
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/profile.css">
+  <link rel="stylesheet" href="css/runtime.css">
+  <link rel="stylesheet" href="css/features.css">
+  <link rel="preload" id="webassembly">
+  <script type="importmap"></script>
 </head>
-
 <body>
-    <div id="app">
-        <svg class="loading-progress">
-            <circle r="40%" cx="50%" cy="50%" />
-            <circle r="40%" cx="50%" cy="50%" />
-        </svg>
-        <div class="loading-progress-text"></div>
-    </div>
-
-    <div id="blazor-error-ui">
-        頁面發生錯誤。
-        <a href="." class="reload">重新載入</a>
-        <span class="dismiss">🗙</span>
-    </div>
-    <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
-    <script src="_content/Radzen.Blazor/Radzen.Blazor.min.js"></script>
-    <script src="js/html-editor.js"></script>
-    <script>
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' })
-                .catch(error => console.warn('Offline cache unavailable:', error));
-        }
-    </script>
+  <div id="app"><div class="boot"><span>RH.</span><p role="status">正在開啟個人誌…</p></div></div>
+  <div id="blazor-error-ui" style="display:none;" role="alert">頁面發生錯誤。<a class="reload" href="">重新載入</a></div>
+  <noscript>互動搜尋及主題切換需要 JavaScript。</noscript>
+  <script src="js/profile-runtime.js"></script>
+  <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
 </body>
-
 </html>

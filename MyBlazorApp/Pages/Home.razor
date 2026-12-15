@@ -1,0 +1,48 @@
+@page "/"
+@inject SiteCatalogue Catalogue
+<PageTitle>@(site?.Profile.Name ?? "Rich Huang") — 個人網站與筆記</PageTitle>
+
+<section class="hero">
+    <div class="hero-copy">
+        <p class="kicker"><span class="signal"></span> 個人誌 <span class="kicker-slash">/</span> FIELD NOTES</p>
+        <h1>@(site?.Profile.Name ?? "Rich Huang")<span class="wordmark-period">.</span></h1>
+        @if (site is not null)
+        {
+            <p class="hero-line">@site.Profile.Subtitle</p>
+            <p class="hero-intro">@site.Profile.Intro</p>
+        }
+        <div class="hero-links"><a class="primary-link" href="blog/">讀文章</a><a class="plain-link" href="projects/">看作品</a></div>
+    </div>
+    <FieldMark />
+</section>
+
+@if (site is null)
+{
+    <ContentNotice Failed="failed" />
+}
+else
+{
+    <section class="home-section" aria-labelledby="home-blog">
+        <div class="section-top">
+            <div><p class="kicker">WRITING</p><h2 id="home-blog">筆記</h2></div>
+            <a class="plain-link" href="blog/">所有文章</a>
+        </div>
+        <PostList Items="site.Posts.Take(3).ToArray()" />
+    </section>
+    <section class="home-section" aria-labelledby="home-projects">
+        <div class="section-top">
+            <div><p class="kicker">PROJECTS</p><h2 id="home-projects">專案與作品</h2></div>
+            <a class="plain-link" href="projects/">所有作品</a>
+        </div>
+        <ProjectList HeadingLevel="3" Items="site.Projects.Take(3).ToArray()" />
+    </section>
+}
+
+@code {
+    private SiteData? site;
+    private bool failed;
+    protected override async Task OnInitializedAsync()
+    {
+        try { site = await Catalogue.GetAsync(); } catch { failed = true; }
+    }
+}

@@ -1,0 +1,38 @@
+@inject SiteCatalogue Catalogue
+<PageTitle>@(info?.Title ?? Label) — @siteName</PageTitle>
+<header class="page-head">
+    <p class="kicker">@Eyebrow</p>
+    <h1>@(info?.Title ?? Label)<span class="wordmark-period">.</span></h1>
+    @if (info is not null) { <p>@info.Summary</p> }
+</header>
+@if (document is not null)
+{
+    <article class="profile-body article"><DocumentBody Document="document" /></article>
+}
+else
+{
+    <ContentNotice Failed="failed" />
+}
+
+@code {
+    [Parameter, EditorRequired] public string Slug { get; set; } = "";
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public string Eyebrow { get; set; } = "";
+    private ProfilePageInfo? info;
+    private ContentDocument? document;
+    private bool failed;
+    private string siteName = "Rich Huang";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            var site = await Catalogue.GetAsync();
+            siteName = site.Profile.Name;
+            info = site.Pages.FirstOrDefault(page => page.Slug == Slug)
+                ?? throw new InvalidOperationException($"Missing page {Slug}");
+            document = await Catalogue.GetDocumentAsync(DocumentKind.Page, info.Slug);
+        }
+        catch { failed = true; }
+    }
+}

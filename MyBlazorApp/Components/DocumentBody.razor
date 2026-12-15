@@ -1,0 +1,23 @@
+@inject IJSRuntime Js
+<div class="document-body" @ref="contentElement">@((MarkupString)Document.Html)</div>
+
+@code {
+    // Document.Html is only sourced from the sanitizing build pipeline, never a request parameter.
+    [Parameter, EditorRequired] public ContentDocument Document { get; set; } = default!;
+
+    private ElementReference contentElement;
+    private ContentDocument? rendered;
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (ReferenceEquals(rendered, Document)) return;
+        rendered = Document;
+        try { await Js.InvokeVoidAsync("profileInteractivity.focusDocument", contentElement); }
+        catch (JSException) { /* HTML remains navigable without the progressive helper. */ }
+        // The same runtime pass also prepares non-Mermaid Markdown (math and tables).
+        try { await Js.InvokeVoidAsync("profileInteractivity.renderDiagrams", contentElement); }
+        catch (JSException)
+        {
+            // A missing renderer or offline chunk must not hide the source text.
+        }
+    }
+}

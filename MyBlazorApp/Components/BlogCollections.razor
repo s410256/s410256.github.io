@@ -1,0 +1,61 @@
+@inject SiteCatalogue Catalogue
+<PageTitle>@Title — @(site?.Profile.Name ?? "Rich Huang")</PageTitle>
+<header class="page-head">
+    <p class="kicker">WRITING INDEX</p>
+    <h1>@Title<span class="wordmark-period">.</span></h1>
+    <p>@Description</p>
+</header>
+<BlogSubnav />
+
+@if (site is null)
+{
+    <ContentNotice Failed="failed" />
+}
+else if (site.Posts.Length == 0)
+{
+    <p class="content-notice">目前沒有已公開的文章。</p>
+}
+else if (Mode == "archive")
+{
+    @foreach (var group in site.Posts.GroupBy(post => post.Date.Split('-')[0]).OrderByDescending(group => group.Key, StringComparer.Ordinal))
+    {
+        <section class="archive-group">
+            <h2>@group.Key</h2>
+            <PostList Items="group.ToArray()" />
+        </section>
+    }
+}
+else
+{
+    <ul class="topic-index">
+        @foreach (var group in Topics)
+        {
+            <li><a href="@(Mode == "tags" ? SiteLinks.Tag(group.Key) : SiteLinks.Category(group.Key))">
+                <strong>@group.Key</strong><span>@group.Count() 篇</span>
+            </a></li>
+        }
+    </ul>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Mode { get; set; } = "";
+    private SiteData? site;
+    private bool failed;
+    private string Title => Mode switch { "tags" => "文章標籤", "categories" => "文章分類", _ => "文章歸檔" };
+    private string Description => Mode switch
+    {
+        "tags" => "依標籤瀏覽公開筆記。",
+        "categories" => "依分類瀏覽公開筆記。",
+        _ => "依發表年份回看公開筆記。"
+    };
+    private IEnumerable<IGrouping<string, string>> Topics =>
+        (Mode == "tags" ? site!.Posts.SelectMany(post => post.Tags.Distinct(StringComparer.OrdinalIgnoreCase))
+                        : site!.Posts.Select(post => post.Category))
+        .GroupBy(value => value, StringComparer.OrdinalIgnoreCase)
+        .OrderByDescending(group => group.Count()).ThenBy(group => group.Key, StringComparer.Ordinal);
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { site = await Catalogue.GetAsync(); } catch { failed = true; }
+    }
+}

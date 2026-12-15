@@ -1,1 +1,8 @@
 /publish/
+**/bin/
+**/obj/
+/node_modules/
+/MyBlazorApp/wwwroot/content/
+/MyBlazorApp/wwwroot/vendor/
+/test-results/
+/Content/Blog/_drafts/
