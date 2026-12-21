@@ -15,7 +15,11 @@ assert.equal((feed.match(/<item>/g)??[]).length, site.posts.length);
 assert.ok(robots.includes('Sitemap: '+new URL('sitemap.xml',siteUrl)));
 assert.ok(site.posts.every(post=>!post.draft && post.date));
 const bodyDocs = await readdir(resolve(root,'content/docs/blog')).catch(error=>error.code==='ENOENT'?[]:Promise.reject(error));
-assert.deepEqual(bodyDocs.sort(),site.posts.map(post=>post.slug+'.json').sort(),'Unexpected public article JSON');
+const publishedDocs = site.posts.map(post=>post.slug+'.json');
+assert.deepEqual(bodyDocs.filter(name=>name.endsWith('.json')).sort(),publishedDocs.sort(),'Unexpected public article JSON');
+// .NET may emit precompressed copies. An unpublished article must not appear in any encoding.
+const allowedDocuments = new Set(publishedDocs.flatMap(name=>[name,name+'.br',name+'.gz']));
+assert.ok(bodyDocs.every(name=>allowedDocuments.has(name)),'Unexpected public article file, including precompressed variants');
 const searchablePosts=index.filter(row=>row.kind==='blog' || /^blog\/[^/]+\/?$/.test(row.url) &&
   !/^blog\/(?:tags|archive|categories)\/?$/.test(row.url));
 assert.ok(site.posts.every(post=>searchablePosts.some(entry=>entry.url.replace(/^\//,'').replace(/\/$/,'')==='blog/'+post.slug)));
