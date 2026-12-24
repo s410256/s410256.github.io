@@ -36,6 +36,17 @@ try {
     assert.ok(/<main\b[^>]*>[\s\S]*?<h1\b[^>]*>[^<]+/.test(document),route.path+' initial HTML without JS');
     assert.equal(sitemap.includes('<loc>'+canonical+'</loc>'),!route.noindex,route.path+' sitemap');
     assert.equal(document.includes('content="noindex,follow"'),!!route.noindex,route.path+' noindex');
+    const descriptions = [...document.matchAll(/<meta name="description" content="([^"]+)"/g)];
+    assert.equal(descriptions.length,1,route.path+' description');
+    assert.equal(descriptions[0][1],escape(route.description),route.path+' description text');
+    if (route.homepage || route.path === 'about/') {
+      const schema = document.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+      assert.ok(schema,route.path+' JSON-LD');
+      const data = JSON.parse(schema[1]);
+      assert.equal(data['@type'],route.homepage?'WebSite':'ProfilePage');
+      assert.equal(data.url,new URL(route.path,siteUrl).href);
+      assert.equal((route.homepage?data.publisher:data.mainEntity).name,site.profile.name);
+    }
   }
   const missing=await fetch(server.origin+siteUrl.pathname+'unlisted-test-route');
   assert.equal(missing.status,404);
