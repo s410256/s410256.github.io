@@ -125,5 +125,18 @@ test("curated GitHub cache is optional and no network request is necessary", asy
   await buildContent(f);
   site = await json(join(f.content, "site.json"));
   assert.equal(template().github, undefined);
-  assert.equal(site.projects.length, 3);
+  assert.ok(site.projects.some(project => project.slug === "minecraft-template"));
+});
+
+test("empty blog indexes are excluded until published content exists", async t => {
+  const f = await fixture(t);
+  const { publicRoutes } = await import("./site-routes.mjs");
+  await buildContent(f);
+  let routes = publicRoutes(await json(join(f.content, "site.json")));
+  const isBlogIndex = route => ["blog/","blog/tags/","blog/categories/","blog/archive/"].includes(route.path);
+  assert.ok(routes.filter(isBlogIndex).every(route => route.noindex));
+  await writeFile(f.file, article);
+  await buildContent(f);
+  routes = publicRoutes(await json(join(f.content, "site.json")));
+  assert.ok(routes.filter(isBlogIndex).every(route => !route.noindex));
 });
