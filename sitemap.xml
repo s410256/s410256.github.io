@@ -2,13 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://www.richhuang.dev/</loc></url>
   <url><loc>https://www.richhuang.dev/about/</loc></url>
-  <url><loc>https://www.richhuang.dev/blog/</loc></url>
-  <url><loc>https://www.richhuang.dev/blog/tags/</loc></url>
-  <url><loc>https://www.richhuang.dev/blog/categories/</loc></url>
-  <url><loc>https://www.richhuang.dev/blog/archive/</loc></url>
-  <url><loc>https://www.richhuang.dev/blog/harborline-devlog-001/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://www.richhuang.dev/projects/</loc></url>
-  <url><loc>https://www.richhuang.dev/projects/parallel-loom-studio/</loc></url>
   <url><loc>https://www.richhuang.dev/projects/minecraft-template/</loc><lastmod>2026-07-09</lastmod></url>
   <url><loc>https://www.richhuang.dev/projects/blazor-html-editor/</loc></url>
   <url><loc>https://www.richhuang.dev/now/</loc></url>

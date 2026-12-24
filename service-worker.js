@@ -1,4 +1,4 @@
-/* Manifest version: CAL9R7dx */
+/* Manifest version: w1uYZh9R */
 self.importScripts("./service-worker-assets.js");
 try {
   // Optional build ID covers post-publish output that the SDK manifest cannot see.
