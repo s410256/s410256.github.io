@@ -100,6 +100,29 @@ for (const [route, body] of previews) {
     '<meta property="og:image" content="' + escape(optionalImage) + '">',
     '<meta property="og:image:alt" content="Rich Huang 個人誌">',
   ];
+  // Structured data uses only existing, public profile information.
+  const person = {
+    '@type': 'Person', '@id': address('about/') + '#person',
+    name: site.profile.name, url: address('about/')
+  };
+  let structured;
+  if (route.homepage) {
+    structured = {
+      '@context': 'https://schema.org', '@type': 'WebSite',
+      '@id': address() + '#website', url: address(), name: site.profile.name,
+      description: site.profile.intro, inLanguage: 'zh-TW', publisher: person
+    };
+  } else if (route.path === 'about/') {
+    structured = {
+      '@context': 'https://schema.org', '@type': 'ProfilePage',
+      url: canonical, name: route.title, description: route.description,
+      inLanguage: 'zh-TW', mainEntity: person
+    };
+  }
+  if (structured) {
+    const json = JSON.stringify(structured).replace(/</g, '\\u003c');
+    meta.push('<script type="application/ld+json">' + json + '</script>');
+  }
   if (body.includes('class="katex')) meta.push('<link rel="stylesheet" id="profile-katex" href="' + escape(prefix + 'vendor/katex/katex.min.css') + '">');
   if (route.noindex) meta.push('<meta name="robots" content="noindex,follow">');
   if (route.type === 'article') {

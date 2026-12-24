@@ -1,12 +1,24 @@
 {
   "name": "Rich Huang",
-  "subtitle": "做遊戲、寫工具，也記下過程。",
-  "intro": "這裡放開發中的專案，也收錄遊戲設計、寫程式和 AI 協作的筆記。",
+  "subtitle": "軟體開發、技術探索與個人筆記。",
+  "intro": "Rich Huang 的個人網站，整理軟體開發、開源工具與 AI 協作的實作經驗，並記錄公開專案與學習心得。",
   "githubUrl": "https://github.com/s410256",
   "navigation": [
-    { "title": "筆記", "url": "blog/" },
-    { "title": "作品", "url": "projects/" },
-    { "title": "關於", "url": "about/" },
-    { "title": "搜尋", "url": "search/" }
+    {
+      "title": "筆記",
+      "url": "blog/"
+    },
+    {
+      "title": "作品",
+      "url": "projects/"
+    },
+    {
+      "title": "關於",
+      "url": "about/"
+    },
+    {
+      "title": "搜尋",
+      "url": "search/"
+    }
   ]
 }
